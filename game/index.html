@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMBERFALL — Duel of the Ashen Court</title>
+<meta name="description" content="An original offline card duel: lead the Ember Knight against Morvain, the Ashen Warden.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="embers" aria-hidden="true"></canvas>
+
+  <!-- ============ TITLE ============ -->
+  <section id="screen-title" class="screen">
+    <div class="title-castle" aria-hidden="true">
+      <svg viewBox="0 0 900 320" preserveAspectRatio="xMidYMax meet">
+        <path d="M0 320 L120 210 L210 250 L300 150 L380 230 L470 110 L560 220 L650 140 L740 240 L820 190 L900 250 L900 320 Z" fill="#17102a"/>
+        <g fill="#241743">
+          <rect x="408" y="96" width="84" height="150"/><rect x="392" y="78" width="18" height="34"/>
+          <rect x="490" y="78" width="18" height="34"/><rect x="438" y="58" width="24" height="44"/>
+          <rect x="300" y="150" width="52" height="96"/><rect x="548" y="150" width="52" height="96"/>
+        </g>
+        <g fill="#ffb14e">
+          <rect x="444" y="120" width="12" height="20" rx="6"/><rect x="424" y="160" width="9" height="15" rx="4"/>
+          <rect x="466" y="160" width="9" height="15" rx="4"/><rect x="318" y="178" width="8" height="13" rx="4"/>
+          <rect x="568" y="178" width="8" height="13" rx="4"/><rect x="446" y="196" width="8" height="13" rx="4"/>
+        </g>
+        <circle cx="450" cy="52" r="30" fill="#ffd9a0" opacity=".9"/>
+        <circle cx="450" cy="52" r="52" fill="#ff9a3c" opacity=".18"/>
+      </svg>
+    </div>
+    <p class="title-kicker">A DUEL OF THE ASHEN COURT</p>
+    <h1 class="title-logo">EMBER<span>FALL</span></h1>
+    <p class="title-sub">Lead Kael, the Ember Knight, against Morvain the Ashen Warden.<br>
+      Spend ember, raise a board of ash and thorn, and bring the Warden's life to zero.</p>
+    <div class="title-heroes" aria-hidden="true">
+      <div class="title-hero hero-kael"><div class="hero-face" data-face="kael"></div>
+        <strong>Kael</strong><small>Ember Knight · 30 Life</small></div>
+      <div class="title-vs">VS</div>
+      <div class="title-hero hero-morvain"><div class="hero-face" data-face="morvain"></div>
+        <strong>Morvain</strong><small>Ashen Warden · 30 Life</small></div>
+    </div>
+    <div class="difficulty" role="radiogroup" aria-label="Difficulty">
+      <button class="diff-btn" data-diff="squire" role="radio" aria-checked="false">Squire<small>Warden 26 life</small></button>
+      <button class="diff-btn selected" data-diff="knight" role="radio" aria-checked="true">Knight<small>Warden 30 life</small></button>
+      <button class="diff-btn" data-diff="warden" role="radio" aria-checked="false">Warden<small>Warden 36 life, sharper</small></button>
+    </div>
+    <div class="title-actions">
+      <button id="btn-play" class="btn-primary">Begin the Duel</button>
+      <button id="btn-how" class="btn-ghost">How to Play</button>
+    </div>
+    <p class="title-foot">Keyboard &amp; mouse · sound on for the full court · plays fully offline</p>
+  </section>
+
+  <!-- ============ BATTLE ============ -->
+  <section id="screen-battle" class="screen hidden">
+    <div id="battle-top">
+      <div class="hero-plate enemy" id="plate-enemy">
+        <div class="hero-face" data-face="morvain"></div>
+        <div class="hero-meta">
+          <strong>Morvain, Ashen Warden</strong>
+          <div class="life-bar"><div class="life-fill enemy-fill"></div></div>
+          <small class="hero-sub"></small>
+        </div>
+        <div class="life-orb enemy-orb"><span class="life-num"></span></div>
+      </div>
+      <div id="enemy-hand" aria-label="Warden's hand"></div>
+      <div class="deck-pile" id="deck-enemy" title="Warden's deck"><span class="deck-count"></span><small>deck</small></div>
+    </div>
+
+    <div id="board-wrap">
+      <div id="board-enemy" class="board-row" aria-label="Warden's minions"></div>
+      <div id="board-mid">
+        <div id="turn-banner"></div>
+        <div id="log" aria-live="polite"></div>
+      </div>
+      <div id="board-player" class="board-row" aria-label="Your minions"></div>
+    </div>
+
+    <div id="battle-bottom">
+      <div class="hero-plate player" id="plate-player">
+        <div class="hero-face" data-face="kael"></div>
+        <div class="hero-meta">
+          <strong>Kael, Ember Knight</strong>
+          <div class="life-bar"><div class="life-fill player-fill"></div></div>
+          <small class="hero-sub"></small>
+        </div>
+        <div class="life-orb player-orb"><span class="life-num"></span></div>
+      </div>
+      <button id="hero-power" title="Kindle — 2 ember: deal 1 damage to any target">
+        <span class="hp-glyph">✦</span><span class="hp-name">Kindle</span><span class="hp-cost">2</span>
+      </button>
+      <div id="ember-tray" aria-label="Ember"></div>
+      <div class="deck-pile" id="deck-player" title="Your deck"><span class="deck-count"></span><small>deck</small></div>
+      <button id="btn-end-turn" class="btn-primary">End Turn</button>
+    </div>
+
+    <div id="hand" aria-label="Your hand"></div>
+    <div id="hint-bar"></div>
+    <div id="fx-layer" aria-hidden="true"></div>
+    <button id="btn-menu" class="corner-btn" title="Menu (Esc)">☰</button>
+    <button id="btn-mute" class="corner-btn mute" title="Sound (M)">♪</button>
+  </section>
+
+  <!-- ============ END ============ -->
+  <section id="screen-end" class="screen hidden">
+    <p class="title-kicker" id="end-kicker">THE COURT DECIDES</p>
+    <h2 id="end-title">Victory</h2>
+    <p id="end-sub"></p>
+    <div id="end-stats"></div>
+    <div class="title-actions">
+      <button id="btn-rematch" class="btn-primary">Duel Again</button>
+      <button id="btn-to-title" class="btn-ghost">Return to Title</button>
+    </div>
+  </section>
+
+  <!-- ============ HELP ============ -->
+  <div id="overlay-help" class="overlay hidden" role="dialog" aria-label="How to play">
+    <div class="overlay-card">
+      <h3>How to Play</h3>
+      <p><strong>Goal.</strong> Reduce Morvain from 30 Life to 0 before he does the same to you.</p>
+      <ul>
+        <li><strong>Ember</strong> is your energy. You gain one more crystal each turn (up to 10) and they refill.</li>
+        <li><strong>Play a card</strong> by clicking it in your hand. Cards you can afford glow.</li>
+        <li><strong>Attack</strong> by clicking one of your ready minions (green glow), then a target.</li>
+        <li><strong>Kindle</strong>, your hero power, costs 2 ember and deals 1 damage anywhere.</li>
+        <li>Minions usually wait a turn before attacking. <em>Rush</em> minions do not.</li>
+      </ul>
+      <h4>Keywords</h4>
+      <ul class="kw-list">
+        <li><b>Guard</b> — enemies must attack this minion first.</li>
+        <li><b>Rush</b> — can attack the turn it is played.</li>
+        <li><b>Ward</b> — ignores the first damage it takes.</li>
+        <li><b>Venom</b> — destroys any minion it damages.</li>
+        <li><b>Drain</b> — damage it deals heals its hero.</li>
+      </ul>
+      <p class="keys">Keys: <kbd>1</kbd>–<kbd>8</kbd> pick a hand card · <kbd>Space</kbd> end turn ·
+        <kbd>Esc</kbd> cancel / menu · <kbd>M</kbd> sound · <kbd>H</kbd> this help</p>
+      <button id="btn-close-help" class="btn-primary">Back to the Duel</button>
+    </div>
+  </div>
+
+  <!-- ============ MENU ============ -->
+  <div id="overlay-menu" class="overlay hidden" role="dialog" aria-label="Menu">
+    <div class="overlay-card small">
+      <h3>The Duel Pauses</h3>
+      <button id="btn-resume" class="btn-primary wide">Resume</button>
+      <button id="btn-menu-how" class="btn-ghost wide">How to Play</button>
+      <button id="btn-concede" class="btn-ghost wide danger">Concede the Duel</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
